@@ -199,6 +199,27 @@
   .aside-app p.app-text{margin-top:9px;font-size:13.5px;color:var(--body);line-height:1.65;word-break:keep-all}
   .aside-app p.app-text strong{color:var(--ink);font-weight:800}
   .aside-app .btn{width:100%;margin-top:15px;padding:13px 18px;font-size:14.5px;border-radius:12px}
+  .aside-app .app-code{
+    margin-top:15px;padding:9px 10px 9px 13px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;
+    background:#fff;border:1px solid #FFD9BF;border-radius:12px;
+  }
+  .aside-app .app-code-label{font-size:12px;font-weight:800;letter-spacing:.02em;color:var(--orange-dark);flex:none}
+  .aside-app .app-code-value{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    font-size:15.5px;font-weight:700;letter-spacing:.12em;color:var(--ink);flex:none;
+  }
+  .aside-app .code-copy{
+    margin-left:auto;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;
+    min-height:30px;padding:6px 11px;border:1px solid #FFC79E;border-radius:999px;
+    background:var(--orange-soft);color:var(--orange-dark);font-family:inherit;
+    font-size:11.5px;font-weight:800;letter-spacing:-0.01em;white-space:nowrap;cursor:pointer;
+    transition:background .15s,border-color .15s,color .15s;
+  }
+  .aside-app .code-copy:hover{background:#FFE7D6;border-color:var(--orange)}
+  .aside-app .code-copy:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+  .aside-app .code-copy:active{transform:translateY(1px)}
+  .aside-app .code-copy.is-copied{background:var(--orange);border-color:var(--orange);color:#fff}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
   .form-card{background:#fff;border:1px solid var(--line);border-radius:24px;padding:36px;box-shadow:var(--shadow)}
   .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
@@ -334,6 +355,13 @@
     .mobile-bar .btn{padding:13px 10px;font-size:14.5px;border-radius:12px}
     .summary{grid-template-columns:1fr;gap:2px 0}
     .summary dt{margin-top:8px}
+    .aside-app .app-code{gap:7px}
+    .aside-app .app-code-value{font-size:15px;letter-spacing:.09em}
+    .aside-app .code-copy{font-size:11px;padding:5px 10px;min-height:28px}
+  }
+  @media (max-width:400px){
+    .aside-app .app-code{padding:9px 10px}
+    .aside-app .code-copy{margin-left:0;width:100%}
   }
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
@@ -494,7 +522,13 @@
         <div class="aside-app">
           <span class="app-kicker"><span class="dot" aria-hidden="true"></span>GoodRich 앱</span>
           <p class="app-text"><strong>GoodRich 앱</strong>에서 먼저 내 보험을 조회·분석해 보세요. 분석 화면을 캡처해 보내주시면 상담이 더 정확하고 빨라집니다.</p>
-          <a class="btn btn-primary" href="https://www.goodrich.kr/brand/goodrichapp" target="_blank" rel="noopener noreferrer">GoodRich 앱 보기<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></a>
+          <div class="app-code">
+            <span class="app-code-label">추천코드</span>
+            <span class="app-code-value" id="refCode">403322</span>
+            <button type="button" class="code-copy" id="refCodeCopy" aria-label="추천코드 403322 복사">추천코드 복사</button>
+            <span class="sr-only" id="refCodeState" role="status" aria-live="polite"></span>
+          </div>
+          <a class="btn btn-primary" href="https://goodrichapp.com/app/403322" target="_blank" rel="noopener noreferrer">GoodRich 앱 바로 열기<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></a>
         </div>
         <div class="aside-call">
           <span>전화가 더 편하시다면</span>
@@ -841,6 +875,35 @@
       if (fallbackCopy(lastText)) success(); else fail();
     }
   });
+
+  /* 추천코드 403322 복사 */
+  var REF_CODE = "403322";
+  var refCopyBtn = document.getElementById("refCodeCopy");
+  var refCodeState = document.getElementById("refCodeState");
+  if (refCopyBtn) {
+    var refCopyTimer = null;
+    var refCopyDefault = "추천코드 복사";
+    function refCopySuccess() {
+      refCopyBtn.classList.add("is-copied");
+      refCopyBtn.textContent = "복사됨";
+      if (refCodeState) refCodeState.textContent = "추천코드 403322를 복사했습니다.";
+      if (refCopyTimer) window.clearTimeout(refCopyTimer);
+      refCopyTimer = window.setTimeout(function () {
+        refCopyBtn.classList.remove("is-copied");
+        refCopyBtn.textContent = refCopyDefault;
+        if (refCodeState) refCodeState.textContent = "";
+      }, 2200);
+    }
+    refCopyBtn.addEventListener("click", function () {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(REF_CODE).then(refCopySuccess).catch(function () {
+          if (fallbackCopy(REF_CODE)) refCopySuccess();
+        });
+      } else {
+        if (fallbackCopy(REF_CODE)) refCopySuccess();
+      }
+    });
+  }
 
   againBtn.addEventListener("click", function () {
     result.classList.remove("show");
